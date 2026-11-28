@@ -1,0 +1,8 @@
+id,name,last_name,gender,age,id_boss,is_dead,in_jail,was_boss,is_boss
+1,Don,Moretti,H,72,0,0,0,0,1
+2,Marco,Moretti,H,45,1,0,0,0,0
+3,Elena,Moretti,M,41,1,0,1,0,0
+4,Luca,Rizzo,H,30,2,0,0,0,0
+5,Sofia,Conti,M,28,2,1,0,0,0
+6,Mateo,Ferri,H,35,3,0,0,0,0
+7,Giulia,Greco,M,26,3,0,0,0,0

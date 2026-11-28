@@ -1,0 +1,5 @@
+bin/*.exe
+bin/*.out
+*.o
+*.obj
+.vscode/
