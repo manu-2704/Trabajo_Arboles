@@ -479,6 +479,7 @@ void mostrar_menu_sucesion(NodoFamilia*& raiz, ListaNodos* cabeza) {
         cout << "2. Aplicar / actualizar reglas de sucesion\n";
         cout << "3. Editar datos de un miembro (excepto id e id_boss)\n";
         cout << "4. Guardar cambios en datos_familia.csv\n";
+        cout << "5. Mostrar recorridos del arbol (preorden, inorden, postorden)\n";
         cout << "0. Salir\n";
         cout << "Elija una opcion: ";
 
@@ -523,6 +524,15 @@ void mostrar_menu_sucesion(NodoFamilia*& raiz, ListaNodos* cabeza) {
                 }
                 break;
             }
+            case 5:
+                cout << "\n--- RECORRIDOS DEL ARBOL ---\n";
+                cout << "Preorden:\n";
+                recorrido_preorden(raiz);
+                cout << "\nInorden:\n";
+                recorrido_inorden(raiz);
+                cout << "\nPostorden:\n";
+                recorrido_postorden_impresion(raiz);
+                break;
             case 4:
                 if (guardar_lista_en_csv("bin/datos_familia.csv", cabeza)) {
                     cout << "Cambios guardados exitosamente en bin/datos_familia.csv.\n";
@@ -596,4 +606,101 @@ void mostrar_todos_los_familiares(ListaNodos* cabeza) {
         }
         actual = actual->siguiente;
     }
+}
+
+void sincronizar_enlaces_arbol(NodoFamilia*& raiz, ListaNodos* cabeza) {
+    if (!cabeza) {
+        raiz = nullptr;
+        return;
+    }
+
+    ListaNodos* actual = cabeza;
+    while (actual) {
+        if (actual->nodo) {
+            actual->nodo->jefe = nullptr;
+            actual->nodo->primer_sucesor = nullptr;
+            actual->nodo->segundo_sucesor = nullptr;
+        }
+        actual = actual->siguiente;
+    }
+
+    NodoFamilia* jefe_actual = nullptr;
+    NodoFamilia* primera_raiz_posible = nullptr;
+
+    actual = cabeza;
+    while (actual) {
+        NodoFamilia* n = actual->nodo;
+        if (n) {
+            if (!primera_raiz_posible) {
+                primera_raiz_posible = n;
+            }
+            if (n->is_boss == 1 && !no_puede_mandar(n) && !jefe_actual) {
+                jefe_actual = n;
+            }
+        }
+        actual = actual->siguiente;
+    }
+
+    if (jefe_actual) {
+        raiz = jefe_actual;
+        raiz->id_boss = 0;
+    } else if (!raiz || no_puede_mandar(raiz)) {
+        raiz = primera_raiz_posible;
+    }
+
+    actual = cabeza;
+    while (actual) {
+        NodoFamilia* hijo = actual->nodo;
+        if (hijo && hijo != raiz) {
+            NodoFamilia* padre = buscar_por_id(cabeza, hijo->id_boss);
+            if (!padre || padre == hijo) {
+                padre = raiz;
+                hijo->id_boss = raiz ? raiz->id : 0;
+            }
+            hijo->jefe = padre;
+            if (padre) {
+                if (!padre->primer_sucesor) {
+                    padre->primer_sucesor = hijo;
+                } else if (!padre->segundo_sucesor) {
+                    padre->segundo_sucesor = hijo;
+                }
+            }
+        }
+        actual = actual->siguiente;
+    }
+}
+
+void imprimir_info_nodo_recorrido(const NodoFamilia* nodo) {
+    if (!nodo) return;
+    cout << "[" << nodo->id << "] " << nodo->name << " " << nodo->last_name
+         << " (Edad: " << nodo->age
+         << ", Vivo: " << (nodo->is_dead == 0 ? "Si" : "No")
+         << ", Prision: " << (nodo->in_jail == 1 ? "Si" : "No");
+    if (nodo->is_boss == 1) {
+        cout << ", JEFE";
+    } else if (nodo->was_boss == 1) {
+        cout << ", EX-JEFE";
+    }
+    cout << ")\n";
+}
+
+void recorrido_preorden(NodoFamilia* raiz) {
+    if (!raiz) return;
+    imprimir_info_nodo_recorrido(raiz);
+    recorrido_preorden(raiz->primer_sucesor);
+    recorrido_preorden(raiz->segundo_sucesor);
+}
+
+void recorrido_inorden(NodoFamilia* raiz) {
+    if (!raiz) return;
+    recorrido_inorden(raiz->primer_sucesor);
+    imprimir_info_nodo_recorrido(raiz);
+    recorrido_inorden(raiz->segundo_sucesor);
+}
+
+void recorrido_postorden_impresion(NodoFamilia* raiz) {
+    if (!raiz) return;
+    recorrido_postorden_impresion(raiz->primer_sucesor);
+    recorrido_postorden_impresion(raiz->segundo_sucesor);
+    imprimir_info_nodo_recorrido(raiz);
 }

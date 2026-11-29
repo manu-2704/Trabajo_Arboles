@@ -52,4 +52,10 @@ void mostrar_menu_sucesion(NodoFamilia*& raiz, ListaNodos* cabeza);
 bool guardar_lista_en_csv(const std::string& ruta_csv, ListaNodos* cabeza);
 
 void mostrar_todos_los_familiares(ListaNodos* cabeza);
+
+void sincronizar_enlaces_arbol(NodoFamilia*& raiz, ListaNodos* cabeza);
+void imprimir_info_nodo_recorrido(const NodoFamilia* nodo);
+void recorrido_preorden(NodoFamilia* raiz);
+void recorrido_inorden(NodoFamilia* raiz);
+void recorrido_postorden_impresion(NodoFamilia* raiz);
 #endif
