@@ -344,8 +344,8 @@ NodoFamilia* buscar_nodo_en_arbol(NodoFamilia* raiz, int id) {
     return buscar_nodo_en_arbol(raiz->segundo_sucesor, id);
 }
 
-bool editar_nodo_familia(NodoFamilia* raiz, int id) {
-    NodoFamilia* objetivo = buscar_nodo_en_arbol(raiz, id);
+bool editar_nodo_familia(ListaNodos* cabeza, int id) {
+    NodoFamilia* objetivo = buscar_por_id(cabeza, id);
     if (!objetivo) {
         cout << "No se encontro ningun miembro con ID " << id << ".\n";
         return false;
@@ -478,6 +478,7 @@ void mostrar_menu_sucesion(NodoFamilia*& raiz, ListaNodos* cabeza) {
         cout << "1. Mostrar linea de sucesion actual (solo miembros vivos)\n";
         cout << "2. Aplicar / actualizar reglas de sucesion\n";
         cout << "3. Editar datos de un miembro (excepto id e id_boss)\n";
+        cout << "4. Guardar cambios en datos_familia.csv\n";
         cout << "0. Salir\n";
         cout << "Elija una opcion: ";
 
@@ -505,15 +506,16 @@ void mostrar_menu_sucesion(NodoFamilia*& raiz, ListaNodos* cabeza) {
                 mostrar_linea_sucesion_vivos(raiz);
                 break;
             case 3: {
+                mostrar_todos_los_familiares(cabeza);
                 int id_buscado;
                 cout << "Ingrese el ID del miembro a editar: ";
                 if (cin >> id_buscado) {
                     cin.ignore(10000, '\n');
-                    if (editar_nodo_familia(raiz, id_buscado)) {
-                        aplicar_reglas_sucesion(raiz, cabeza);
-                        cout << "\nSucesion reevaluada tras la edicion:\n";
-                        mostrar_linea_sucesion_vivos(raiz);
-                    }
+                    if (editar_nodo_familia(cabeza, id_buscado)) {
+                    aplicar_reglas_sucesion(raiz, cabeza);
+                    cout << "\nSucesion reevaluada tras la edicion:\n";
+                    mostrar_linea_sucesion_vivos(raiz);
+                }
                 } else {
                     cin.clear();
                     cin.ignore(10000, '\n');
@@ -521,12 +523,77 @@ void mostrar_menu_sucesion(NodoFamilia*& raiz, ListaNodos* cabeza) {
                 }
                 break;
             }
+            case 4:
+                if (guardar_lista_en_csv("bin/datos_familia.csv", cabeza)) {
+                    cout << "Cambios guardados exitosamente en bin/datos_familia.csv.\n";
+                }
+                break;
             case 0:
                 cout << "Saliendo del programa y liberando memoria...\n";
                 break;
             default:
                 cout << "Opcion no valida.\n";
                 break;
-        }
+        }      
     } while (opcion != 0);
+}
+
+bool guardar_lista_en_csv(const string& ruta_csv, ListaNodos* cabeza) {
+    ofstream archivo(ruta_csv);
+    if (!archivo.is_open()) {
+        cerr << "Error al guardar el archivo CSV: " << ruta_csv << "\n";
+        return false;
+    }
+
+    archivo << "id,name,last_name,gender,age,id_boss,is_dead,in_jail,was_boss,is_boss\n";
+
+    ListaNodos* actual = cabeza;
+    while (actual) {
+        if (actual->nodo) {
+            NodoFamilia* n = actual->nodo;
+            archivo << n->id << ","
+                    << n->name << ","
+                    << n->last_name << ","
+                    << n->gender << ","
+                    << n->age << ","
+                    << n->id_boss << ","
+                    << n->is_dead << ","
+                    << n->in_jail << ","
+                    << n->was_boss << ","
+                    << n->is_boss << "\n";
+        }
+        actual = actual->siguiente;
+    }
+
+    archivo.close();
+    return true;
+}
+void mostrar_todos_los_familiares(ListaNodos* cabeza) {
+    cout << "\n--- LISTA DE TODOS LOS FAMILIARES ---\n";
+    if (!cabeza) {
+        cout << "No hay familiares registrados.\n";
+        return;
+    }
+
+    ListaNodos* actual = cabeza;
+    while (actual) {
+        if (actual->nodo) {
+            NodoFamilia* n = actual->nodo;
+            cout << "[" << n->id << "] "
+                 << n->name << " " << n->last_name
+                 << " | Genero: " << n->gender
+                 << " | Edad: " << n->age
+                 << " | id_boss: " << n->id_boss
+                 << " | Vivo: " << (n->is_dead == 0 ? "Si" : "No")
+                 << " | Prision: " << (n->in_jail == 1 ? "Si" : "No");
+
+            if (n->is_boss == 1) {
+                cout << " | [JEFE ACTUAL]";
+            } else if (n->was_boss == 1) {
+                cout << " | [EX-JEFE]";
+            }
+            cout << "\n";
+        }
+        actual = actual->siguiente;
+    }
 }

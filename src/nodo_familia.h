@@ -46,6 +46,10 @@ NodoFamilia* buscar_sucesor_disponible(NodoFamilia* subarbol, const NodoFamilia*
 void aplicar_reglas_sucesion(NodoFamilia*& raiz, ListaNodos* cabeza);
 
 NodoFamilia* buscar_nodo_en_arbol(NodoFamilia* raiz, int id);
-bool editar_nodo_familia(NodoFamilia* raiz, int id);
+bool editar_nodo_familia(ListaNodos* cabeza, int id);
 void mostrar_menu_sucesion(NodoFamilia*& raiz, ListaNodos* cabeza);
+
+bool guardar_lista_en_csv(const std::string& ruta_csv, ListaNodos* cabeza);
+
+void mostrar_todos_los_familiares(ListaNodos* cabeza);
 #endif
