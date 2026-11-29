@@ -28,4 +28,10 @@ Cada fila representa a un miembro de la familia con las siguientes columnas:
 - `is_boss`: indica si la persona es el jefe actual (`1` = sí, `0` = no).
 
 ## Comando de compilacion
-- g++ -std=c++17 src/main.cpp src/nodo_familia.cpp -o bin/sucesion.exe
+```powershell
+g++ -std=c++17 src/main.cpp src/nodo_familia.cpp -o bin/sucesion.exe
+```
+## Ejecutar
+```powershell
+.\bin\sucesion.exe
+```
