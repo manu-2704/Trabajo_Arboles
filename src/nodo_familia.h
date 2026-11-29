@@ -38,4 +38,7 @@ NodoFamilia* construir_arbol_desde_lista(ListaNodos* cabeza);
 void liberar_arbol_postorden(NodoFamilia* raiz);
 void liberar_todos_nodos(ListaNodos*& cabeza);
 
+bool esta_vivo(const NodoFamilia* nodo);
+void mostrar_linea_sucesion_vivos(NodoFamilia* raiz, int nivel = 0);
+
 #endif

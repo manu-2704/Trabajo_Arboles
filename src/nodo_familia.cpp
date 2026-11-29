@@ -146,3 +146,43 @@ void liberar_todos_nodos(ListaNodos*& cabeza) {
     }
     cabeza = nullptr;
 }
+
+bool esta_vivo(const NodoFamilia* nodo) {
+    return nodo != nullptr && nodo->is_dead == 0;
+}
+
+void mostrar_linea_sucesion_vivos(NodoFamilia* raiz, int nivel) {
+    if (!raiz) {
+        return;
+    }
+
+    if (esta_vivo(raiz)) {
+        for (int i = 0; i < nivel; ++i) {
+            cout << "    ";
+        }
+
+        cout << "|-- [" << raiz->id << "] "
+             << raiz->name << " " << raiz->last_name
+             << " (" << raiz->gender << ", " << raiz->age << " anos)";
+
+        if (raiz->is_boss == 1) {
+            cout << " [JEFE ACTUAL]";
+        } else if (raiz->was_boss == 1) {
+            cout << " [EX-JEFE]";
+        }
+
+        if (raiz->in_jail == 1) {
+            cout << " [EN PRISION]";
+        }
+
+        if (raiz->jefe) {
+            cout << " (Jefe: " << raiz->jefe->name << " " << raiz->jefe->last_name << ")";
+        }
+
+        cout << "\n";
+    }
+
+    int siguiente_nivel = esta_vivo(raiz) ? nivel + 1 : nivel;
+    mostrar_linea_sucesion_vivos(raiz->primer_sucesor, siguiente_nivel);
+    mostrar_linea_sucesion_vivos(raiz->segundo_sucesor, siguiente_nivel);
+}
