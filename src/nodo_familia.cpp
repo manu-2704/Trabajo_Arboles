@@ -186,3 +186,147 @@ void mostrar_linea_sucesion_vivos(NodoFamilia* raiz, int nivel) {
     mostrar_linea_sucesion_vivos(raiz->primer_sucesor, siguiente_nivel);
     mostrar_linea_sucesion_vivos(raiz->segundo_sucesor, siguiente_nivel);
 }
+
+bool no_puede_mandar(const NodoFamilia* nodo) {
+    if (!nodo) {
+        return true;
+    }
+    return (nodo->is_dead == 1) || (nodo->age > 70) || (nodo->in_jail == 1);
+}
+
+NodoFamilia* buscar_sucesor_disponible(NodoFamilia* subarbol, const NodoFamilia* excluido) {
+    if (!subarbol) {
+        return nullptr;
+    }
+
+    if (subarbol != excluido && !no_puede_mandar(subarbol)) {
+        return subarbol;
+    }
+
+    NodoFamilia* por_primero = buscar_sucesor_disponible(subarbol->primer_sucesor, excluido);
+    if (por_primero) {
+        return por_primero;
+    }
+
+    return buscar_sucesor_disponible(subarbol->segundo_sucesor, excluido);
+}
+
+static void desvincular_de_padre(NodoFamilia* hijo) {
+    if (!hijo || !hijo->jefe) {
+        return;
+    }
+    NodoFamilia* padre = hijo->jefe;
+    if (padre->primer_sucesor == hijo) {
+        padre->primer_sucesor = nullptr;
+    } else if (padre->segundo_sucesor == hijo) {
+        padre->segundo_sucesor = nullptr;
+    }
+    hijo->jefe = nullptr;
+}
+
+static void asignar_hijo_a_padre(NodoFamilia* padre, NodoFamilia* hijo) {
+    if (!padre || !hijo || padre == hijo) {
+        return;
+    }
+    desvincular_de_padre(hijo);
+    hijo->jefe = padre;
+    hijo->id_boss = padre->id;
+
+    if (!padre->primer_sucesor) {
+        padre->primer_sucesor = hijo;
+    } else if (!padre->segundo_sucesor) {
+        padre->segundo_sucesor = hijo;
+    }
+}
+
+void aplicar_reglas_sucesion(NodoFamilia*& raiz, ListaNodos* cabeza) {
+    if (!raiz || !cabeza) {
+        return;
+    }
+
+    ListaNodos* actual = cabeza;
+    while (actual) {
+        NodoFamilia* candidato = actual->nodo;
+        if (candidato && candidato->is_boss == 1 && no_puede_mandar(candidato)) {
+            candidato->is_boss = 0;
+            candidato->was_boss = 1;
+
+            NodoFamilia* sucesor = buscar_sucesor_disponible(candidato->primer_sucesor, candidato);
+            if (!sucesor) {
+                sucesor = buscar_sucesor_disponible(candidato->segundo_sucesor, candidato);
+            }
+            if (!sucesor) {
+                sucesor = buscar_sucesor_disponible(raiz, candidato);
+            }
+
+            if (sucesor) {
+                NodoFamilia* jefe_anterior = candidato->jefe;
+                NodoFamilia* primer_ant = candidato->primer_sucesor;
+                NodoFamilia* segundo_ant = candidato->segundo_sucesor;
+
+                if (primer_ant == sucesor) {
+                    primer_ant = nullptr;
+                }
+                if (segundo_ant == sucesor) {
+                    segundo_ant = nullptr;
+                }
+
+                desvincular_de_padre(sucesor);
+
+                if (raiz == candidato) {
+                    raiz = sucesor;
+                    sucesor->jefe = nullptr;
+                    sucesor->id_boss = 0;
+                } else if (jefe_anterior) {
+                    if (jefe_anterior->primer_sucesor == candidato) {
+                        jefe_anterior->primer_sucesor = sucesor;
+                    } else if (jefe_anterior->segundo_sucesor == candidato) {
+                        jefe_anterior->segundo_sucesor = sucesor;
+                    }
+                    sucesor->jefe = jefe_anterior;
+                    sucesor->id_boss = jefe_anterior->id;
+                }
+
+                candidato->primer_sucesor = nullptr;
+                candidato->segundo_sucesor = nullptr;
+
+                if (primer_ant) {
+                    asignar_hijo_a_padre(sucesor, primer_ant);
+                }
+                if (segundo_ant) {
+                    asignar_hijo_a_padre(sucesor, segundo_ant);
+                }
+
+                sucesor->is_boss = 1;
+            }
+        }
+        actual = actual->siguiente;
+    }
+
+    bool hay_jefe = false;
+    actual = cabeza;
+    while (actual) {
+        if (actual->nodo && actual->nodo->is_boss == 1) {
+            hay_jefe = true;
+            break;
+        }
+        actual = actual->siguiente;
+    }
+
+    if (!hay_jefe) {
+        NodoFamilia* nuevo_jefe = buscar_sucesor_disponible(raiz, nullptr);
+        if (nuevo_jefe) {
+            nuevo_jefe->is_boss = 1;
+            if (raiz != nuevo_jefe) {
+                desvincular_de_padre(nuevo_jefe);
+                nuevo_jefe->primer_sucesor = raiz;
+                if (raiz) {
+                    raiz->jefe = nuevo_jefe;
+                    raiz->id_boss = nuevo_jefe->id;
+                }
+                raiz = nuevo_jefe;
+                raiz->id_boss = 0;
+            }
+        }
+    }
+}

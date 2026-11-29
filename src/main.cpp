@@ -14,13 +14,14 @@ int main() {
 
     NodoFamilia* raiz = construir_arbol_desde_lista(lista);
 
-    cout << "=== LINEA DE SUCESION ACTUAL (SOLO MIEMBROS VIVOS) ===\n\n";
-    if (!raiz) {
-        cout << "El arbol esta vacio.\n";
-    } else {
-        mostrar_linea_sucesion_vivos(raiz);
-    }
+    cout << "=== ANTES DE APLICAR REGLAS DE SUCESION ===\n\n";
+    mostrar_linea_sucesion_vivos(raiz);
+
+    aplicar_reglas_sucesion(raiz, lista);
+
+    cout << "\n=== DESPUES DE APLICAR REGLAS DE SUCESION (SOLO VIVOS) ===\n\n";
+    mostrar_linea_sucesion_vivos(raiz);
 
     liberar_todos_nodos(lista);
-    return 0;
+    return 0;   
 }
