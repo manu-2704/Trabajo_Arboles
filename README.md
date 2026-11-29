@@ -26,3 +26,6 @@ Cada fila representa a un miembro de la familia con las siguientes columnas:
 - `in_jail`: indica si la persona está en prisión (`1` = sí, `0` = no).
 - `was_boss`: indica si la persona fue jefe anteriormente (`1` = sí, `0` = no).
 - `is_boss`: indica si la persona es el jefe actual (`1` = sí, `0` = no).
+
+## Comando de compilacion
+- g++ -std=c++17 src/main.cpp src/nodo_familia.cpp -o bin/sucesion.exe
