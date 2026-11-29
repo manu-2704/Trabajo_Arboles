@@ -39,7 +39,8 @@ void liberar_arbol_postorden(NodoFamilia* raiz);
 void liberar_todos_nodos(ListaNodos*& cabeza);
 
 bool esta_vivo(const NodoFamilia* nodo);
-void mostrar_linea_sucesion_vivos(NodoFamilia* raiz, int nivel = 0);
+void imprimir_ficha_vivo(const NodoFamilia* nodo, int nivel);
+void mostrar_linea_sucesion_vivos(NodoFamilia* raiz, int nivel = 0, ListaNodos* cabeza = nullptr);
 
 bool no_puede_mandar(const NodoFamilia* nodo);
 NodoFamilia* buscar_sucesor_disponible(NodoFamilia* subarbol, const NodoFamilia* excluido);

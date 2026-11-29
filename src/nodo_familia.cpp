@@ -151,41 +151,71 @@ bool esta_vivo(const NodoFamilia* nodo) {
     return nodo != nullptr && nodo->is_dead == 0;
 }
 
-void mostrar_linea_sucesion_vivos(NodoFamilia* raiz, int nivel) {
-    if (!raiz) {
+void imprimir_ficha_vivo(const NodoFamilia* nodo, int nivel) {
+    if (!nodo) {
         return;
     }
 
-    if (esta_vivo(raiz)) {
+    if (esta_vivo(nodo)) {
         for (int i = 0; i < nivel; ++i) {
             cout << "    ";
         }
 
-        cout << "|-- [" << raiz->id << "] "
-             << raiz->name << " " << raiz->last_name
-             << " (" << raiz->gender << ", " << raiz->age << " anos)";
+        cout << "|-- [" << nodo->id << "] "
+             << nodo->name << " " << nodo->last_name
+             << " (" << nodo->gender << ", " << nodo->age << " anos)";
 
-        if (raiz->is_boss == 1) {
+        if (nodo->is_boss == 1) {
             cout << " [JEFE ACTUAL]";
-        } else if (raiz->was_boss == 1) {
+        } else if (nodo->was_boss == 1) {
             cout << " [EX-JEFE]";
         }
 
-        if (raiz->in_jail == 1) {
+        if (nodo->in_jail == 1) {
             cout << " [EN PRISION]";
         }
 
-        if (raiz->jefe) {
-            cout << " (Jefe: " << raiz->jefe->name << " " << raiz->jefe->last_name << ")";
+        if (nodo->jefe) {
+            cout << " (Jefe: " << nodo->jefe->name << " " << nodo->jefe->last_name << ")";
         }
 
         cout << "\n";
     }
+} 
+    bool ya_se_imprimio_en_subarbol(const NodoFamilia* subarbol, const NodoFamilia* buscado) {
+    if (!subarbol || !buscado) {
+        return false;
+    }
+    if (subarbol == buscado) {
+        return true;
+    }
+    return ya_se_imprimio_en_subarbol(subarbol->primer_sucesor, buscado) ||
+           ya_se_imprimio_en_subarbol(subarbol->segundo_sucesor, buscado);
+    }
 
-    int siguiente_nivel = esta_vivo(raiz) ? nivel + 1 : nivel;
-    mostrar_linea_sucesion_vivos(raiz->primer_sucesor, siguiente_nivel);
-    mostrar_linea_sucesion_vivos(raiz->segundo_sucesor, siguiente_nivel);
+    void mostrar_linea_sucesion_vivos(NodoFamilia* raiz, int nivel, ListaNodos* cabeza) {
+    if (raiz) {
+        if (esta_vivo(raiz)) {
+            imprimir_ficha_vivo(raiz, nivel);
+        }
+
+        int siguiente_nivel = esta_vivo(raiz) ? nivel + 1 : nivel;
+        mostrar_linea_sucesion_vivos(raiz->primer_sucesor, siguiente_nivel, nullptr);
+        mostrar_linea_sucesion_vivos(raiz->segundo_sucesor, siguiente_nivel, nullptr);
+    }
+
+    if (nivel == 0 && cabeza) {
+        ListaNodos* actual = cabeza;
+        while (actual) {
+            NodoFamilia* n = actual->nodo;
+            if (n && esta_vivo(n) && !ya_se_imprimio_en_subarbol(raiz, n)) {
+                imprimir_ficha_vivo(n, 0);
+            }
+            actual = actual->siguiente;
+        }
+    }
 }
+
 
 bool no_puede_mandar(const NodoFamilia* nodo) {
     if (!nodo) {
@@ -498,13 +528,13 @@ void mostrar_menu_sucesion(NodoFamilia*& raiz, ListaNodos* cabeza) {
                 if (!raiz) {
                     cout << "El arbol esta vacio.\n";
                 } else {
-                    mostrar_linea_sucesion_vivos(raiz);
+                    mostrar_linea_sucesion_vivos(raiz, 0, cabeza);
                 }
                 break;
             case 2:
                 aplicar_reglas_sucesion(raiz, cabeza);
                 cout << "\nReglas de sucesion actualizadas.\n";
-                mostrar_linea_sucesion_vivos(raiz);
+                mostrar_linea_sucesion_vivos(raiz, 0, cabeza);
                 break;
             case 3: {
                 mostrar_todos_los_familiares(cabeza);
@@ -515,7 +545,7 @@ void mostrar_menu_sucesion(NodoFamilia*& raiz, ListaNodos* cabeza) {
                     if (editar_nodo_familia(cabeza, id_buscado)) {
                     aplicar_reglas_sucesion(raiz, cabeza);
                     cout << "\nSucesion reevaluada tras la edicion:\n";
-                    mostrar_linea_sucesion_vivos(raiz);
+                    mostrar_linea_sucesion_vivos(raiz, 0, cabeza);
                 }
                 } else {
                     cin.clear();
