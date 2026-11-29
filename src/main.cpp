@@ -13,15 +13,10 @@ int main() {
     }
 
     NodoFamilia* raiz = construir_arbol_desde_lista(lista);
-
-    cout << "=== ANTES DE APLICAR REGLAS DE SUCESION ===\n\n";
-    mostrar_linea_sucesion_vivos(raiz);
-
     aplicar_reglas_sucesion(raiz, lista);
 
-    cout << "\n=== DESPUES DE APLICAR REGLAS DE SUCESION (SOLO VIVOS) ===\n\n";
-    mostrar_linea_sucesion_vivos(raiz);
+    mostrar_menu_sucesion(raiz, lista);
 
     liberar_todos_nodos(lista);
-    return 0;   
+    return 0;
 }

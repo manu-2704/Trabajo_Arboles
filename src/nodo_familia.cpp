@@ -330,3 +330,203 @@ void aplicar_reglas_sucesion(NodoFamilia*& raiz, ListaNodos* cabeza) {
         }
     }
 }
+NodoFamilia* buscar_nodo_en_arbol(NodoFamilia* raiz, int id) {
+    if (!raiz) {
+        return nullptr;
+    }
+    if (raiz->id == id) {
+        return raiz;
+    }
+    NodoFamilia* izq = buscar_nodo_en_arbol(raiz->primer_sucesor, id);
+    if (izq) {
+        return izq;
+    }
+    return buscar_nodo_en_arbol(raiz->segundo_sucesor, id);
+}
+
+bool editar_nodo_familia(NodoFamilia* raiz, int id) {
+    NodoFamilia* objetivo = buscar_nodo_en_arbol(raiz, id);
+    if (!objetivo) {
+        cout << "No se encontro ningun miembro con ID " << id << ".\n";
+        return false;
+    }
+
+    int opcion = -1;
+    do {
+        cout << "\n--- Editando miembro [ID: " << objetivo->id
+             << " | id_boss actual: " << objetivo->id_boss << "] ---\n";
+        cout << "1. Nombre (" << objetivo->name << ")\n";
+        cout << "2. Apellido (" << objetivo->last_name << ")\n";
+        cout << "3. Genero (" << objetivo->gender << ")\n";
+        cout << "4. Edad (" << objetivo->age << ")\n";
+        cout << "5. Fallecido is_dead (" << objetivo->is_dead << ")\n";
+        cout << "6. En prision in_jail (" << objetivo->in_jail << ")\n";
+        cout << "7. Fue jefe was_boss (" << objetivo->was_boss << ")\n";
+        cout << "8. Es jefe actual is_boss (" << objetivo->is_boss << ")\n";
+        cout << "0. Terminar edicion de este miembro\n";
+        cout << "Nota: 'id' e 'id_boss' no se pueden modificar directamente.\n";
+        cout << "Seleccione una opcion: ";
+
+        if (!(cin >> opcion)) {
+            cin.clear();
+            cin.ignore(10000, '\n');
+            cout << "Entrada invalida.\n";
+            opcion = -1;
+            continue;
+        }
+        cin.ignore(10000, '\n');
+
+        switch (opcion) {
+            case 1:
+                cout << "Nuevo nombre: ";
+                getline(cin, objetivo->name);
+                break;
+            case 2:
+                cout << "Nuevo apellido: ";
+                getline(cin, objetivo->last_name);
+                break;
+            case 3: {
+                char nuevo_genero;
+                cout << "Nuevo genero (H / M): ";
+                cin >> nuevo_genero;
+                cin.ignore(10000, '\n');
+                if (nuevo_genero == 'H' || nuevo_genero == 'h') {
+                    objetivo->gender = 'H';
+                } else if (nuevo_genero == 'M' || nuevo_genero == 'm') {
+                    objetivo->gender = 'M';
+                } else {
+                    cout << "Genero no valido. Use H o M.\n";
+                }
+                break;
+            }
+            case 4: {
+                int nueva_edad;
+                cout << "Nueva edad: ";
+                if (cin >> nueva_edad && nueva_edad >= 0) {
+                    objetivo->age = nueva_edad;
+                } else {
+                    cin.clear();
+                    cout << "Edad invalida.\n";
+                }
+                cin.ignore(10000, '\n');
+                break;
+            }
+            case 5: {
+                int val;
+                cout << "is_dead (0 = no, 1 = si): ";
+                if (cin >> val && (val == 0 || val == 1)) {
+                    objetivo->is_dead = val;
+                } else {
+                    cin.clear();
+                    cout << "Valor invalido.\n";
+                }
+                cin.ignore(10000, '\n');
+                break;
+            }
+            case 6: {
+                int val;
+                cout << "in_jail (0 = no, 1 = si): ";
+                if (cin >> val && (val == 0 || val == 1)) {
+                    objetivo->in_jail = val;
+                } else {
+                    cin.clear();
+                    cout << "Valor invalido.\n";
+                }
+                cin.ignore(10000, '\n');
+                break;
+            }
+            case 7: {
+                int val;
+                cout << "was_boss (0 = no, 1 = si): ";
+                if (cin >> val && (val == 0 || val == 1)) {
+                    objetivo->was_boss = val;
+                } else {
+                    cin.clear();
+                    cout << "Valor invalido.\n";
+                }
+                cin.ignore(10000, '\n');
+                break;
+            }
+            case 8: {
+                int val;
+                cout << "is_boss (0 = no, 1 = si): ";
+                if (cin >> val && (val == 0 || val == 1)) {
+                    objetivo->is_boss = val;
+                } else {
+                    cin.clear();
+                    cout << "Valor invalido.\n";
+                }
+                cin.ignore(10000, '\n');
+                break;
+            }
+            case 0:
+                cout << "Edicion finalizada.\n";
+                break;
+            default:
+                cout << "Opcion no valida.\n";
+                break;
+        }
+    } while (opcion != 0);
+
+    return true;
+}
+
+void mostrar_menu_sucesion(NodoFamilia*& raiz, ListaNodos* cabeza) {
+    int opcion = -1;
+    do {
+        cout << "\n================ MENU FAMILIA / SUCESION ================\n";
+        cout << "1. Mostrar linea de sucesion actual (solo miembros vivos)\n";
+        cout << "2. Aplicar / actualizar reglas de sucesion\n";
+        cout << "3. Editar datos de un miembro (excepto id e id_boss)\n";
+        cout << "0. Salir\n";
+        cout << "Elija una opcion: ";
+
+        if (!(cin >> opcion)) {
+            cin.clear();
+            cin.ignore(10000, '\n');
+            cout << "Entrada invalida.\n";
+            opcion = -1;
+            continue;
+        }
+        cin.ignore(10000, '\n');
+
+        switch (opcion) {
+            case 1:
+                cout << "\n--- LINEA DE SUCESION ACTUAL (SOLO MIEMBROS VIVOS) ---\n\n";
+                if (!raiz) {
+                    cout << "El arbol esta vacio.\n";
+                } else {
+                    mostrar_linea_sucesion_vivos(raiz);
+                }
+                break;
+            case 2:
+                aplicar_reglas_sucesion(raiz, cabeza);
+                cout << "\nReglas de sucesion actualizadas.\n";
+                mostrar_linea_sucesion_vivos(raiz);
+                break;
+            case 3: {
+                int id_buscado;
+                cout << "Ingrese el ID del miembro a editar: ";
+                if (cin >> id_buscado) {
+                    cin.ignore(10000, '\n');
+                    if (editar_nodo_familia(raiz, id_buscado)) {
+                        aplicar_reglas_sucesion(raiz, cabeza);
+                        cout << "\nSucesion reevaluada tras la edicion:\n";
+                        mostrar_linea_sucesion_vivos(raiz);
+                    }
+                } else {
+                    cin.clear();
+                    cin.ignore(10000, '\n');
+                    cout << "ID invalido.\n";
+                }
+                break;
+            }
+            case 0:
+                cout << "Saliendo del programa y liberando memoria...\n";
+                break;
+            default:
+                cout << "Opcion no valida.\n";
+                break;
+        }
+    } while (opcion != 0);
+}

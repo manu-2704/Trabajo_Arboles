@@ -45,4 +45,7 @@ bool no_puede_mandar(const NodoFamilia* nodo);
 NodoFamilia* buscar_sucesor_disponible(NodoFamilia* subarbol, const NodoFamilia* excluido);
 void aplicar_reglas_sucesion(NodoFamilia*& raiz, ListaNodos* cabeza);
 
+NodoFamilia* buscar_nodo_en_arbol(NodoFamilia* raiz, int id);
+bool editar_nodo_familia(NodoFamilia* raiz, int id);
+void mostrar_menu_sucesion(NodoFamilia*& raiz, ListaNodos* cabeza);
 #endif
